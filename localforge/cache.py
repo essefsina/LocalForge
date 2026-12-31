@@ -29,9 +29,10 @@ def save_recommendations(payload: dict) -> str:
     the cache is a convenience, never the primary data source.
     """
     path = cache_path()
+    tmp_path = path + ".tmp"
     try:
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path, "w", encoding="utf-8") as f:
+        with open(tmp_path, "w", encoding="utf-8") as f:
             json.dump(
                 {
                     "cached_at": datetime.datetime.now(
@@ -41,8 +42,14 @@ def save_recommendations(payload: dict) -> str:
                 },
                 f,
             )
+        # Atomic rename: a crash mid-write can never leave a torn
+        # recommendations.json that load_cached_recommendations rejects.
+        os.replace(tmp_path, path)
     except OSError:
-        pass
+        try:
+            os.remove(tmp_path)
+        except OSError:
+            pass
     return path
 
 
