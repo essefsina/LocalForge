@@ -79,3 +79,12 @@ def test_gpuinfo_derived_properties():
     assert d["name"] == "Test GPU"
     assert d["vram_total_gb"] == 12.0
     assert d["vram_free_gb"] == 11.0
+
+
+def test_gpu_name_with_comma_is_parsed(monkeypatch):
+    _patch(monkeypatch, "NVIDIA RTX A4000, Laptop GPU, 16384, 2048, 25, 60\n")
+    gpus = detect_gpus()
+    assert len(gpus) == 1
+    assert gpus[0].name == "NVIDIA RTX A4000, Laptop GPU"
+    assert gpus[0].vram_total_mb == 16384
+    assert gpus[0].temperature_c == 60

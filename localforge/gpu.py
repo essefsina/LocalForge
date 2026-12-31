@@ -69,16 +69,19 @@ def detect_gpus() -> list[GPUInfo]:
     gpus: list[GPUInfo] = []
     for line in raw.splitlines():
         parts = [p.strip() for p in line.split(",")]
-        if len(parts) != 5:
+        if len(parts) < 5:
             continue
+        # GPU names may themselves contain commas; the four numeric
+        # fields are always last, so parse from the right.
+        name, total, used, util, temp = ", ".join(parts[:-4]), *parts[-4:]
         try:
             gpus.append(
                 GPUInfo(
-                    name=parts[0],
-                    vram_total_mb=int(parts[1]),
-                    vram_used_mb=int(parts[2]),
-                    utilization_pct=int(parts[3]),
-                    temperature_c=int(parts[4]),
+                    name=name,
+                    vram_total_mb=int(total),
+                    vram_used_mb=int(used),
+                    utilization_pct=int(util),
+                    temperature_c=int(temp),
                 )
             )
         except ValueError:
