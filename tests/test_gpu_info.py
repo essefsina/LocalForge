@@ -54,3 +54,10 @@ def test_to_dict_carries_raw_and_derived_fields():
     assert d["vram_total_gb"] == 24.0
     assert d["vram_used_gb"] == 1.0
     assert d["vram_free_gb"] == 23.0
+
+def test_free_vram_never_negative():
+    # Driver reporting used > total (shared-memory accounting) must
+    # not surface as negative free VRAM in the dashboard.
+    g = _gpu(8192, 9000)
+    assert g.vram_free_gb == 0.0
+    assert g.to_dict()["vram_free_gb"] == 0.0

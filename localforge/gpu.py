@@ -28,7 +28,7 @@ class GPUInfo:
 
     @property
     def vram_free_gb(self) -> float:
-        return round((self.vram_total_mb - self.vram_used_mb) / 1024, 1)
+        return round(max(0, self.vram_total_mb - self.vram_used_mb) / 1024, 1)
 
     def to_dict(self) -> dict:
         d = asdict(self)
