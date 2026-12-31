@@ -61,6 +61,14 @@ def _run_nvidia_smi() -> str | None:
         return None
 
 
+def _int_or_zero(value: str) -> int:
+    """nvidia-smi prints [N/A] for sensors a card does not expose."""
+    try:
+        return int(value)
+    except ValueError:
+        return 0
+
+
 def detect_gpus() -> list[GPUInfo]:
     """Return one GPUInfo per NVIDIA GPU, or an empty list if none found."""
     raw = _run_nvidia_smi()
@@ -80,8 +88,8 @@ def detect_gpus() -> list[GPUInfo]:
                     name=name,
                     vram_total_mb=int(total),
                     vram_used_mb=int(used),
-                    utilization_pct=int(util),
-                    temperature_c=int(temp),
+                    utilization_pct=_int_or_zero(util),
+                    temperature_c=_int_or_zero(temp),
                 )
             )
         except ValueError:

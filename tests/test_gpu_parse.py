@@ -88,3 +88,13 @@ def test_gpu_name_with_comma_is_parsed(monkeypatch):
     assert gpus[0].name == "NVIDIA RTX A4000, Laptop GPU"
     assert gpus[0].vram_total_mb == 16384
     assert gpus[0].temperature_c == 60
+
+
+def test_missing_sensors_default_to_zero(monkeypatch):
+    # Some cards report [N/A] for utilization/temperature; the GPU
+    # itself is still usable and must not be dropped.
+    _patch(monkeypatch, "NVIDIA GeForce RTX 4070, 12282, 1042, [N/A], [N/A]\n")
+    gpus = detect_gpus()
+    assert len(gpus) == 1
+    assert gpus[0].utilization_pct == 0
+    assert gpus[0].temperature_c == 0
